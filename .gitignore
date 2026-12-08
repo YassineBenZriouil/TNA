@@ -14,3 +14,9 @@ build/
 *.db
 .cache/
 .tmp/
+TNA.exe*
+yalc.lock
+.env
+.env.*
+!.env.example
+coverage/

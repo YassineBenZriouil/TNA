@@ -1,9 +1,0 @@
-{
-  "version": "v1",
-  "packages": {
-    "YTUI": {
-      "signature": "3e97a4bdde70ac7680f3c02ba0961653",
-      "file": true
-    }
-  }
-}
