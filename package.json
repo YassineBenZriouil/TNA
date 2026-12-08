@@ -1,27 +1,53 @@
 {
   "name": "tna",
-  "version": "1.0.0",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "Terminal Notes App: quick notes from your terminal, stored locally in SQLite.",
+  "type": "module",
+  "author": "Yassine Ben Zriouil",
+  "license": "ISC",
+  "keywords": [
+    "notes",
+    "terminal",
+    "cli",
+    "tui",
+    "sqlite"
+  ],
   "bin": {
-    "tna": "./src/index.js"
+    "tna": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.13"
   },
   "scripts": {
-    "start": "node src/index.js",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build-TNA": "pkg src/index.js --targets node18-win,node18-macos,node18-linux --output TNA.exe --icon C:/Users/USER/Documents/ProJects/TUI/TNA/src/assets/imgs/favicon.ico"
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint --max-warnings 0 .",
+    "test": "vitest run",
+    "start": "node dist/cli.js",
+    "dev": "tsx src/cli.ts",
+    "prepare": "npm run build"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "dependencies": {
-    "sqlite3": "^5.1.7",
-    "ytui": "file:.yalc/ytui"
+    "@ybz/y-tui": "github:YassineBenZriouil/Y-TUI#e0bde8241fd60f931b0f5cd4a023df8715bd2a10",
+    "react": "19.3.1"
   },
   "devDependencies": {
-    "jimp": "^1.6.0",
-    "pkg": "^5.8.1",
-    "png-to-ico": "^3.0.1",
-    "rcedit": "^4.0.1"
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "eslint": "10.16.0",
+    "jiti": "2.7.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "github:YassineBenZriouil/Y-TUI#e0bde8241fd60f931b0f5cd4a023df8715bd2a10": true,
+    "esbuild@0.28.2": true,
+    "fsevents": false
   }
 }

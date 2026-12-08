@@ -20,3 +20,4 @@ yalc.lock
 .env.*
 !.env.example
 coverage/
+*.tgz
