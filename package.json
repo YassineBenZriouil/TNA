@@ -27,7 +27,7 @@
     "lint": "eslint --max-warnings 0 .",
     "test": "vitest run",
     "start": "node dist/cli.js",
-    "dev": "tsx src/cli.ts",
+    "dev": "tsx src/cli.tsx",
     "prepare": "npm run build"
   },
   "dependencies": {

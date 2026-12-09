@@ -1,12 +1,9 @@
 #!/usr/bin/env node
-// TEMPORARY minimal REPL. A later stage replaces this with a full-screen Y-TUI app;
-// keep it small and plain-text (no colour codes).
 import { readFileSync } from 'node:fs';
-import { createInterface } from 'node:readline';
-import { parseCommand, type Command } from './commands/parse.js';
-import { isThemeName, loadSettings, openNoteStore, saveSettings, THEME_NAMES } from './storage/index.js';
-import type { Note, NoteStore } from './types/note.js';
-import type { Settings } from './types/settings.js';
+import { render } from '@ybz/y-tui';
+import { loadSettings, openNoteStore, saveSettings } from './storage/index.js';
+import { App } from './ui/App.js';
+import { THEMES } from './ui/themes.js';
 
 function readVersion(): string {
   const raw: unknown = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -14,86 +11,54 @@ function readVersion(): string {
   return '0.0.0';
 }
 
-const HELP = `Commands:
-  :new "Title" "Body"   Create a note
-  :list                 List all notes
-  :delete <id>          Delete a note by id
-  :search <text>        Find notes by title or body
-  :theme list           List themes
-  :theme <name>         Set the theme
-  :help                 Show this help
-  :q                    Quit`;
-
 const USAGE = `Usage: tna [--version | --help]
 
-Terminal Notes App. Run without arguments to start the note prompt.
+Terminal Notes App. Run without arguments to open the full-screen notes app.
 Notes are stored in $TNA_HOME/notes.db (default ~/.tna).
 
-${HELP}`;
+Keys:
+  up/down, j/k   Move            n   New note       e   Edit note
+  d              Delete note     /   Search         t   Cycle theme
+  :              Command bar     ?   Help           q   Quit
 
-function formatNote(note: Note): string {
-  return `[${note.id}] ${note.title === '' ? '(No Title)' : note.title}\n    ${note.content}`;
-}
+Commands (in the : bar):
+  :new "Title" "Body"   Create a note
+  :list                 Show all notes
+  :delete <id>          Delete a note by id
+  :search <text>        Find notes by title or body
+  :theme list           List themes (dark, light, amber, green)
+  :theme <name>         Set the theme
+  :help                 Show help
+  :q                    Quit
 
-function formatNotes(notes: Note[], empty: string): string {
-  return notes.length === 0 ? empty : notes.map(formatNote).join('\n\n');
-}
+Set YTUI_REDUCED_MOTION=1 or NO_MOTION=1 to turn off animation.`;
 
-/** Executes one command. Returns the text to print, or null to quit. */
-function run(command: Command, store: NoteStore, settings: Settings): string | null {
-  switch (command.kind) {
-    case 'empty':
-      return '';
-    case 'new': {
-      const note = store.create({ title: command.title, content: command.content });
-      return `Note [${note.id}] "${note.title}" added.`;
-    }
-    case 'list':
-      return formatNotes(store.list(), 'No notes yet.');
-    case 'delete':
-      return store.remove(command.id) ? `Note ${command.id} deleted.` : `No note with id ${command.id}.`;
-    case 'search':
-      return formatNotes(store.search(command.query), `No notes match "${command.query}".`);
-    case 'theme-list':
-      return `Themes: ${THEME_NAMES.join(', ')} (current: ${settings.theme})`;
-    case 'theme-set': {
-      if (!isThemeName(command.name)) return `Unknown theme: ${command.name}. Themes: ${THEME_NAMES.join(', ')}`;
-      settings.theme = command.name;
-      saveSettings(settings);
-      return `Theme set to ${command.name}.`;
-    }
-    case 'help':
-      return HELP;
-    case 'quit':
-      return null;
-    case 'error':
-      return command.message;
+async function startApp(): Promise<void> {
+  // Typed as always-true, but undefined when piped or redirected.
+  const isTTY = (stream: { isTTY?: boolean | undefined }): boolean => stream.isTTY === true;
+  if (!isTTY(process.stdout) || !isTTY(process.stdin)) {
+    console.error('tna: needs an interactive terminal (TTY). Run `tna --help` for usage.');
+    process.exitCode = 1;
+    return;
   }
-}
-
-async function repl(): Promise<void> {
   const store = openNoteStore();
-  const settings = loadSettings();
-  const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: 'tna> ' });
-  console.log(`TNA ${readVersion()} - type :help for commands, :q to quit.`);
-  rl.prompt();
   try {
-    for await (const line of rl) {
-      let output: string | null;
-      try {
-        output = run(parseCommand(line), store, settings);
-      } catch (error) {
-        output = `Error: ${error instanceof Error ? error.message : String(error)}`;
-      }
-      if (output === null) break;
-      if (output !== '') console.log(output);
-      rl.prompt();
-    }
+    const settings = loadSettings();
+    const app = render(
+      <App
+        store={store}
+        settings={settings}
+        onSettingsChange={(next) => {
+          saveSettings(next);
+        }}
+        version={readVersion()}
+      />,
+      { theme: THEMES[settings.theme] },
+    );
+    await app.waitUntilExit();
   } finally {
-    rl.close();
     store.close();
   }
-  console.log('Goodbye!');
 }
 
 function main(argv: string[]): void {
@@ -111,7 +76,7 @@ function main(argv: string[]): void {
     process.exitCode = 2;
     return;
   }
-  repl().catch((error: unknown) => {
+  startApp().catch((error: unknown) => {
     console.error(`tna: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   });
