@@ -1,24 +1,18 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createMemoryStore, openNoteStore } from '../src/storage/index.js';
 import type { NoteStore } from '../src/types/note.js';
+import { useTempTnaHome } from './fixtures/legacy-schemas.js';
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
-let dir: string;
-beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'tna-store-'));
-});
-afterEach(() => {
-  rmSync(dir, { recursive: true, force: true });
-});
+const tempDir = useTempTnaHome('tna-store-');
 
 const factories: [string, () => NoteStore][] = [
   ['memory store', () => createMemoryStore()],
   ['sqlite :memory:', () => openNoteStore({ path: ':memory:' })],
-  ['sqlite file', () => openNoteStore({ path: join(dir, 'notes.db') })],
+  ['sqlite file', () => openNoteStore({ path: join(tempDir(), 'notes.db') })],
 ];
 
 describe.each(factories)('%s', (_name, factory) => {
@@ -68,20 +62,25 @@ describe('createMemoryStore', () => {
 });
 
 describe('openNoteStore', () => {
-  it('persists to $TNA_HOME/notes.db by default, creating the directory', () => {
-    const home = join(dir, 'nested', 'home');
-    const previous = process.env.TNA_HOME;
-    process.env.TNA_HOME = home;
-    try {
-      const store = openNoteStore();
-      store.create({ title: 't', content: 'c' });
-      store.close();
-      const reopened = openNoteStore({ path: join(home, 'notes.db') });
-      expect(reopened.list()).toHaveLength(1);
-      reopened.close();
-    } finally {
-      if (previous === undefined) delete process.env.TNA_HOME;
-      else process.env.TNA_HOME = previous;
+  it('persists to $TNA_HOME/notes.db by default, creating a private directory and file', () => {
+    const home = join(tempDir(), 'nested', 'home');
+    process.env.TNA_HOME = home; // restored by useTempTnaHome
+    const store = openNoteStore();
+    store.create({ title: 't', content: 'c' });
+    if (process.platform !== 'win32') {
+      expect(statSync(home).mode & 0o777).toBe(0o700);
+      expect(statSync(join(home, 'notes.db')).mode & 0o777).toBe(0o600);
+      expect(statSync(join(home, 'notes.db-wal')).mode & 0o777).toBe(0o600);
     }
+    store.close();
+    const reopened = openNoteStore({ path: join(home, 'notes.db') });
+    expect(reopened.list()).toHaveLength(1);
+    reopened.close();
+  });
+
+  it('treats a blank TNA_HOME as unset rather than writing to the working directory', async () => {
+    process.env.TNA_HOME = '   ';
+    const { tnaHome } = await import('../src/storage/paths.js');
+    expect(tnaHome()).toMatch(/\.tna$/);
   });
 });
