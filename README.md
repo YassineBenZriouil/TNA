@@ -18,7 +18,7 @@ TNA (Terminal Notes App) is a full-screen notes app that boots like an old works
 </p>
 
 <p>
-  <a href="https://ybz-y-tui.vercel.app"><b>Website</b></a> ·
+  <a href="https://y-tui.benzriouil.com"><b>Website</b></a> ·
   <a href="#highlights">Highlights</a> ·
   <a href="#features">Features</a> ·
   <a href="#see-it-in-action">See it in action</a> ·
@@ -191,7 +191,7 @@ Type `tna`, and about a second of boot log later you are in your notes. Move wit
 
 TNA needs **Node.js 22.13 or later** (the first 22.x release where the built-in `node:sqlite` works without a flag). Check with `node -v`.
 
-TNA is built on Y-TUI: read more on the website, [ybz-y-tui.vercel.app](https://ybz-y-tui.vercel.app).
+TNA is built on Y-TUI: read more on the website, [y-tui.benzriouil.com](https://y-tui.benzriouil.com).
 
 ```bash
 git clone https://github.com/YassineBenZriouil/TNA.git && cd TNA && npm install && npm i -g .
@@ -361,8 +361,8 @@ ISC, as declared in `package.json`. © Yassine Ben Zriouil.
 
 ## Author
 
-Made by **Yassine Ben Zriouil**: [ybz.vercel.app](https://ybz.vercel.app) · [GitHub @YassineBenZriouil](https://github.com/YassineBenZriouil)
+Made by **Yassine Ben Zriouil**: [yassine.benzriouil.com](https://yassine.benzriouil.com) · [GitHub @YassineBenZriouil](https://github.com/YassineBenZriouil)
 
 ---
 
-<div align="center"><sub>Made with care by <a href="https://ybz.vercel.app">YBZ</a>.</sub></div>
+<div align="center"><sub>Made with care by <a href="https://yassine.benzriouil.com">YBZ</a>.</sub></div>

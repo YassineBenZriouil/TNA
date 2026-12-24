@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Box, Kbd, Spacer, Text, stringWidth } from '@ybz/y-tui';
 
-export const SITE = 'ybz.vercel.app';
+export const SITE = 'yassine.benzriouil.com';
 
 /** Key hints in the system voice, most important first; the rest drop off on narrow screens. */
 export const HINTS: readonly (readonly [string, string])[] = [

@@ -183,7 +183,7 @@ export function HelpOverlay({ version, onClose }: { version: string; onClose: ()
       description="KEYS WORK FROM THE LIST. COMMANDS RUN FROM THE : BAR."
       onClose={onClose}
       size="lg"
-      footerLeft={<Caption>{`TNA v${version} · BUILT ON Y-TUI · ybz.vercel.app`}</Caption>}
+      footerLeft={<Caption>{`TNA v${version} · BUILT ON Y-TUI · yassine.benzriouil.com`}</Caption>}
       actions={
         <Button size="sm" autoFocus onClick={onClose}>
           CLOSE

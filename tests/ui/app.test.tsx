@@ -228,6 +228,6 @@ describe('App', () => {
     t.press('?');
     t.advance(300);
     expect(t.lastFrame().toLowerCase()).not.toContain('github');
-    expect(t.lastFrame()).toContain('ybz.vercel.app');
+    expect(t.lastFrame()).toContain('yassine.benzriouil.com');
   });
 });
