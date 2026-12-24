@@ -81,7 +81,7 @@ src/
 - `Sidebar`: note rows (id, title, relative time). The selection uses an `active` fill and bold text, with no accent bar. Rows select on click; a `MATCHES n/total` header shows while filtering.
 - `NotePane`: an outlined `Card` with a `ScrollView`, or an `EmptyState` (no notes yet, or no match).
 - `StatusBar`: the status line, or the `:` / `/` `TextInput`. Esc cancels through `onKeyDown`.
-- `Footer`: key hints that drop off on narrow screens, and the `yassine.benzriouil.com` credit.
+- `Footer`: key hints that drop off on narrow screens, and the `benzriouil.com` credit (the short address, so all nine hints fit at 120 columns; it redirects to `yassine.benzriouil.com`).
 - `Dialogs`: `NoteDialog` (Ctrl+S saves, Enter in the title moves to the body), `ConfirmDelete` (`y`/`n`), `HelpOverlay`.
 - `TnaBit`: Y-TUI `Mascot`, which reacts happy, sad or surprised, then expires through `useTimeout` (1800 ms, or 2600 ms when sad).
 
@@ -133,7 +133,7 @@ The table is `notes(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL DE
 - **Voice.** Retro system voice in caps: `READY.`, `NOTE 3 SAVED.`, `ERR: ...`, `NO NOTES YET. PRESS N.`, `ANY KEY TO SKIP`. Command names and key names stay lowercase (`:new`, `ctrl+s`).
 - **Motion.** Use only Y-TUI's clock hooks (`useTimeout`, `useInterval`, `useAnimation`) or components such as `BootSequence` and `Mascot`. Never use raw `setTimeout`, `setInterval` or `Date.now` in the UI. The wall clock for dates comes from the `now` prop (`systemNow` by default).
 - **Reduced motion.** Honour `useReducedMotion()`: the boot log is skipped and Bit is not animated. Y-TUI detects it from `YTUI_REDUCED_MOTION` or `NO_MOTION`. Motion that delays content must be skippable (any key skips the boot).
-- **No GitHub links in the app UI.** Credit goes to `yassine.benzriouil.com` only (Footer and help). `tests/ui/app.test.tsx` asserts this.
+- **No GitHub links in the app UI.** Credit goes to `yassine.benzriouil.com` only: the Footer shows it as `benzriouil.com`, the help dialog in full. `tests/ui/app.test.tsx` asserts this.
 
 ## Testing rules
 

@@ -4,6 +4,7 @@ import { createMemoryStore } from '../../src/storage/index.js';
 import type { NoteInput, NoteStore } from '../../src/types/note.js';
 import type { Settings } from '../../src/types/settings.js';
 import { App } from '../../src/ui/App.js';
+import { HINTS } from '../../src/ui/components/Footer.js';
 
 const SEED: NoteInput[] = [
   { title: 'Groceries', content: 'eggs, oat milk, coffee' },
@@ -223,11 +224,19 @@ describe('App', () => {
     expect(t.exited).toBe(true);
   });
 
+  it('fits every key hint and the credit in the footer at 120 columns', () => {
+    const { t } = setup();
+    const footer = t.lastFrame().trimEnd().split('\n').at(-1) ?? '';
+    for (const [, label] of HINTS) expect(footer).toContain(label);
+    expect(footer).toMatch(/ q {2}QUIT +benzriouil\.com$/);
+  });
+
   it('has no GitHub links', () => {
     const { t } = setup();
+    expect(t.lastFrame().toLowerCase()).not.toContain('github');
     t.press('?');
     t.advance(300);
     expect(t.lastFrame().toLowerCase()).not.toContain('github');
-    expect(t.lastFrame()).toContain('yassine.benzriouil.com');
+    expect(t.lastFrame()).toContain('BUILT ON Y-TUI · yassine.benzriouil.com');
   });
 });

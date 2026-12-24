@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Box, Kbd, Spacer, Text, stringWidth } from '@ybz/y-tui';
 
-export const SITE = 'yassine.benzriouil.com';
+/** The short address, so every key hint still fits at 120 columns. It redirects to yassine.benzriouil.com. */
+export const SITE = 'benzriouil.com';
 
 /** Key hints in the system voice, most important first; the rest drop off on narrow screens. */
 export const HINTS: readonly (readonly [string, string])[] = [
